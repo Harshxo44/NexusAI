@@ -1,5 +1,7 @@
 import csv
+import math
 import re
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -129,3 +131,39 @@ def search_documents(
                         if len(passages) >= limit:
                             return passages
     return sorted(passages, key=lambda passage: passage.score, reverse=True)[:limit]
+
+
+def summarize_documents(
+    documents: list[StoredDocument],
+    limit: int = 5,
+) -> list[PDFPassage]:
+    candidates: list[PDFPassage] = []
+    for document in documents:
+        for page_number, page_text in enumerate(document.pages, start=1):
+            normalized = " ".join(page_text.split())
+            for sentence in re.split(r"(?<=[.!?])\s+", normalized):
+                sentence = sentence.strip()
+                if sentence:
+                    candidates.append(PDFPassage(document.filename, page_number, sentence, 0))
+
+    if not candidates:
+        return []
+
+    term_counts = Counter(
+        term
+        for candidate in candidates
+        for term in _terms(candidate.text)
+    )
+    ranked = []
+    for candidate in candidates:
+        terms = _terms(candidate.text)
+        score = sum(term_counts[term] for term in terms) / math.sqrt(max(1, len(terms)))
+        ranked.append(
+            PDFPassage(
+                candidate.filename,
+                candidate.page_number,
+                candidate.text[:500],
+                score,
+            )
+        )
+    return sorted(ranked, key=lambda passage: passage.score, reverse=True)[:limit]

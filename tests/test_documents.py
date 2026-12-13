@@ -98,7 +98,7 @@ def test_local_kaggle_provider_answers_without_an_api_call():
     assert "Kaggle" in response.json()["sources"][0]
 
 
-def test_local_provider_returns_pdf_excerpt_for_summary_request(tmp_path, monkeypatch):
+def test_local_provider_extracts_summary_for_pdf_request(tmp_path, monkeypatch):
     monkeypatch.setattr(main, "document_store", DocumentStore(tmp_path / "test.sqlite3"))
     session_id = str(uuid4())
 
@@ -120,6 +120,7 @@ def test_local_provider_returns_pdf_excerpt_for_summary_request(tmp_path, monkey
         )
 
     assert response.status_code == 200
+    assert response.json()["content"].startswith("- ")
     assert "9 am to 5 pm" in response.json()["content"]
     assert response.json()["sources"] == ["service-guide.pdf, p. 1"]
 
@@ -144,3 +145,13 @@ def test_pdf_upload_rejects_non_pdf_content():
             files={"file": ("not-a-pdf.pdf", b"not a pdf", "application/pdf")},
         )
     assert response.status_code == 415
+
+
+def test_pdf_upload_accepts_header_within_first_1024_bytes():
+    with TestClient(main.app) as client:
+        response = client.post(
+            "/documents",
+            data={"session_id": str(uuid4())},
+            files={"file": ("service-guide.pdf", b"\xef\xbb\xbf" + _text_pdf(), "application/pdf")},
+        )
+    assert response.status_code == 201

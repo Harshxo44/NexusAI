@@ -15,7 +15,12 @@ from pydantic import ValidationError
 
 from backend.config import get_settings
 from backend.dictionary import DictionaryLookup, DictionaryStore
-from backend.knowledge import DATASET_SOURCE, KaggleKnowledgeBase, search_documents
+from backend.knowledge import (
+    DATASET_SOURCE,
+    KaggleKnowledgeBase,
+    search_documents,
+    summarize_documents,
+)
 from llm.providers import ProviderError
 from backend.storage import DocumentStore
 from llm.schemas import ChatRequest, ChatResponse, Message, StructuredChatRequest, Usage
@@ -95,7 +100,7 @@ async def upload_document(
     content = await file.read(MAX_PDF_BYTES + 1)
     if len(content) > MAX_PDF_BYTES:
         raise HTTPException(status_code=413, detail="PDF must be 10 MB or smaller.")
-    if not content.startswith(b"%PDF-"):
+    if b"%PDF-" not in content[:1024]:
         raise HTTPException(status_code=415, detail="The uploaded file is not a valid PDF.")
 
     try:
@@ -159,6 +164,9 @@ async def chat(request: ChatRequest) -> ChatResponse:
         raise HTTPException(status_code=404, detail="A selected PDF is not available in this chat.")
 
     pdf_passages = search_documents(user_query, selected_documents)
+    summary_requested = bool(
+        re.search(r"\b(?:summari[sz](?:e|ation)|summary)\b", user_query, re.IGNORECASE)
+    )
     kaggle_matches = [
         match for match in kaggle_knowledge.search(user_query, limit=2) if match.score >= 0.3
     ]
@@ -168,7 +176,15 @@ async def chat(request: ChatRequest) -> ChatResponse:
     ))
 
     if request.provider == "local":
-        sections = [passage.text for passage in pdf_passages]
+        summary_passages = (
+            summarize_documents(selected_documents)
+            if summary_requested and selected_documents
+            else []
+        )
+        sections = [
+            f"- {passage.text}"
+            for passage in summary_passages
+        ] if summary_passages else [passage.text for passage in pdf_passages]
         sections.extend(match.answer for match in kaggle_matches)
         if not sections:
             raise HTTPException(
@@ -182,7 +198,11 @@ async def chat(request: ChatRequest) -> ChatResponse:
             usage=Usage(),
             latency_ms=round((perf_counter() - started_at) * 1000),
             estimated_cost_usd=0,
-            sources=sources,
+            sources=list(dict.fromkeys(
+                [passage.citation for passage in summary_passages]
+                + [passage.citation for passage in pdf_passages]
+                + ([DATASET_SOURCE] if kaggle_matches else [])
+            )),
         )
 
     reference_sections = [

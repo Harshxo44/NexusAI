@@ -23,7 +23,7 @@ button { color: inherit; }
   padding: 25px 16px 18px; display: flex; flex-direction: column;
 }
 .brand { display: flex; align-items: center; gap: 10px; color: #f2f1ff; text-decoration: none; font-size: 17px; font-weight: 650; letter-spacing: -.5px; padding: 0 7px; }
-.brand-mark { width: 29px; height: 29px; display: grid; place-items: center; border: 1px solid #8277d7; border-radius: 50%; background: radial-gradient(circle at 35% 25%, #b8acff, #6156bc 72%); color: #101222; font-family: Georgia, serif; font-size: 16px; font-weight: 700; box-shadow: 0 0 18px #8277d744; }
+.brand-mark { width: 32px; height: 32px; display: block; border-radius: 10px; filter: drop-shadow(0 0 10px #8277d733); }
 .brand-light { color: #a99aff; font-weight: 500; }
 .new-chat { margin: 34px 0 30px; padding: 11px 12px; display: flex; gap: 10px; align-items: center; border: 1px solid #2b314c; border-radius: 9px; background: #11162a; text-align: left; cursor: pointer; transition: background .16s, border-color .16s, transform .16s; }
 .new-chat:hover { background: #171d35; border-color: #5b548d; transform: translateY(-1px); }

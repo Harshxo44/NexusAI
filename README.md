@@ -1,167 +1,148 @@
 # NexusAI
 
-NexusAI is a local-first AI workspace with optional external-provider chat, local
-knowledge lookup, PDF-grounded conversations, and an offline WordNet dictionary.
-Semantic RAG, persistent application memory, tool execution, and agent workflows
-remain planned work.
+**A local-first AI workspace for chat, PDF-grounded answers, and offline knowledge.**
 
-## Current Capabilities
+NexusAI is a Python/FastAPI application with a browser chat interface. Use the
+Local knowledge provider without model credentials, or configure OpenAI or Gemini
+for generated answers grounded in relevant local sources.
 
-NexusAI has direct OpenAI and Gemini integrations, bounded retries and fallback,
-streaming and structured output, a cosmic browser chat, an offline Kaggle Q&A
-provider, a WordNet-backed offline dictionary API, PDF-grounded chat, and persistent
-recent conversations.
+## Features
 
-## Architecture Proposal
+- **Chat providers:** OpenAI and Gemini adapters with configurable model names,
+  timeout, retries, and optional fallback.
+- **Local knowledge:** Keyword-based lookup over a bundled Kaggle LLM Q&A sample.
+- **PDFs:** Upload and store text PDFs locally, retrieve matching passages with
+  filename/page citations, or request a lightweight extractive summary in Local
+  knowledge mode.
+- **Offline dictionary:** Optional WordNet 3.0 API with definitions, examples,
+  synonyms, and antonyms.
+- **Browser workspace:** Responsive chat UI, local browser chat history, provider
+  selection, PDF attachment management, and response source/usage metadata.
+- **Structured output:** JSON-schema constrained chat endpoint for configured
+  providers.
 
-- **API layer:** FastAPI routes validate requests and expose health, chat, and provider
-  status endpoints.
-- **LLM layer:** A common async provider interface supports OpenAI and Gemini.
-- **Reliability layer:** Bounded retries use exponential backoff; provider fallback is
-  selected by configuration.
-- **Observability layer:** Responses include provider, latency, usage, and estimated
-  cost without API keys or private prompts.
-- **Local knowledge:** A 49-row Kaggle Q&A sample is searched locally; uploaded PDF
-  text is extracted and stored in SQLite. Configured LLMs receive relevant excerpts
-  as untrusted reference material.
-- **Offline dictionary:** WordNet 3.0 synsets, definitions, examples, synonyms,
-  antonyms, and canonical sense ordering are imported into SQLite and served without
-  an LLM call.
-- **Conversation history:** Recent chats are saved in browser local storage across
-  restarts. PDF text remains in the local `.nexusai` SQLite database.
-- **Later phases:** Semantic embeddings, full RAG, and LangGraph orchestration remain
-  future work.
+### Implemented vs. not implemented
 
-```mermaid
-flowchart LR
-    C[Client] --> A[FastAPI]
-    A --> D[Local WordNet dictionary]
-    D --> S[(SQLite)]
-    A --> U[Unified LLM Service]
-    U --> O[OpenAI Provider]
-    U --> G[Gemini Provider]
-    U --> R[Retry and Fallback]
-    R --> O
-    R --> G
-```
+The PDF and dataset search uses local keyword matching. **Vector embeddings and
+semantic vector search are not implemented.** External model requests can receive
+retrieved PDF passages as context; Local knowledge returns retrieved text or an
+extractive summary and does not generate new text.
 
-## Local-First Migration Plan
+Chat history is persisted in browser local storage and PDF text in local SQLite.
+There is no separate semantic memory or memory-extraction feature. Autonomous
+agents, planning workflows, and model tool/function calling are not implemented.
+Scanned-PDF OCR and production deployment configuration are not included.
 
-The existing provider routes remain available. Migration is incremental so local
-tools can be tested before external-provider routing changes:
+## Quick start (Windows PowerShell)
 
-1. **Phase 1 — Offline dictionary (current):** ingest licensed WordNet data into
-   SQLite and expose exact word lookup with definitions, examples, synonyms, and
-   antonyms. No model or external API is required.
-2. **Phase 2 — Local NLP:** normalization, POS handling, lemmatization, and
-   confidence-aware spelling suggestions.
-3. **Phase 3 — Semantic retrieval:** evaluate a small local embedding model and
-   hybrid keyword/vector search; report model size before downloading it.
-4. **Phase 4 — Intent classification and routing:** evaluate traditional ML models,
-   route deterministic tasks locally, and use external LLMs only for suitable
-   remaining requests.
-5. **Phase 5 — Document intelligence and memory:** local extractive summaries,
-   grounded retrieval, user-approved persistent memory, then optional local LLM.
-6. **Phase 6 — Evaluation and operations:** benchmark actual local completion,
-   quality, latency, memory, and cost before considering agent orchestration or
-   deployment changes.
-
-Dictionary lookup is currently an API capability; automatic chat routing and a
-dedicated dictionary screen are intentionally deferred to later phases.
-
-## Local Storage and API Requirements
-
-- Local storage: application files, the Kaggle CSV, WordNet dictionary database,
-  uploaded PDF text, and browser-stored chat history. Uploaded PDFs are limited to
-  10 MB and 50 pages.
-- API requirements: an OpenAI or Gemini key is needed only for external-provider
-  modes; the dictionary endpoint works without one.
-- The Local knowledge provider works without an API key for matching Kaggle Q&A and
-  uploaded PDF excerpts; it does not generate new text.
-
-## Existing Provider Capabilities Preserved
-
-The local-first work does not remove OpenAI or Gemini support. The unified provider
-service, configured fallback, streaming, structured output, usage, latency, and cost
-metadata remain available for requests that use those providers.
-
-## Installation
+Requires Python 3.11 or newer.
 
 ```powershell
 python -m venv .venv
-.\\.venv\\Scripts\\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 Copy-Item .env.example .env
 ```
 
-Set at least one provider key in `.env`.
+Edit `.env` to add an OpenAI or Gemini API key if you want to use an external
+provider. To use the Local knowledge provider, no API key is required.
+
+Start the app from the repository root:
 
 ```powershell
 python -m uvicorn backend.main:app --reload
 ```
 
-To install the offline dictionary, run this once before starting the API:
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000/) for the workspace or
+[http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) for the API docs.
+
+### Optional: install the offline dictionary
+
+Run once to download and checksum-verify the WordNet archive and import it into
+the local database:
 
 ```powershell
 python -m backend.dictionary_ingest
 ```
 
-The command downloads the checksum-verified 10.8 MB WordNet archive and imports it
-to `.nexusai/nexusai.sqlite3`; see [data/README.md](./data/README.md) for its license,
-schema, and measured database details.
+WordNet licensing and source details are in [data/README.md](data/README.md) and
+[data/WORDNET_LICENSE.txt](data/WORDNET_LICENSE.txt).
 
-Open `http://127.0.0.1:8000/docs`.
-The chat workspace is available at `http://127.0.0.1:8000/`. It calls the local API;
-provider credentials remain on the server in `.env` and are never sent to the browser.
+## Configuration
 
-## API
+The application reads configuration from environment variables and `.env`.
+Available settings are listed in [.env.example](.env.example).
 
-- `GET /health`
-- `GET /providers`
-- `GET /dictionary/{word}?limit=50`
-- `POST /chat`
-- `GET /documents?session_id=<uuid>`
-- `POST /documents` (multipart PDF upload)
-- `DELETE /documents/{document_id}?session_id=<uuid>`
-- `POST /chat/structured`
-- `POST /chat/stream`
+| Setting | Purpose |
+|---|---|
+| `OPENAI_API_KEY` | Enables the OpenAI provider |
+| `OPENAI_MODEL` | OpenAI model name |
+| `GEMINI_API_KEY` | Enables the Gemini provider |
+| `GEMINI_MODEL` | Gemini model name |
+| `LLM_PRIMARY_PROVIDER` | Default external provider |
+| `LLM_FALLBACK_PROVIDER` | Optional fallback provider |
+| `LLM_TIMEOUT_SECONDS` | Provider request timeout |
+| `LLM_MAX_RETRIES` | Retry count before fallback/failure |
 
-Example offline lookup:
+Never commit `.env` or expose API keys in the browser. The UI calls this local
+backend; provider credentials stay server-side.
+
+## API overview
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/health` | Application health |
+| `GET` | `/providers` | Configured providers |
+| `POST` | `/chat` | Chat with an optional provider, session, and PDF context |
+| `POST` | `/chat/structured` | Structured JSON response |
+| `POST` | `/chat/stream` | Stream provider output |
+| `GET` | `/dictionary/{word}` | WordNet lookup |
+| `GET` | `/documents?session_id=<uuid>` | List PDFs for a chat |
+| `POST` | `/documents` | Upload a PDF as multipart form data |
+| `DELETE` | `/documents/{document_id}?session_id=<uuid>` | Remove a chat PDF |
+
+## PDF limits and storage
+
+- Maximum upload size: **10 MB**
+- Maximum pages: **50**
+- Text extraction is capped at **120,000 characters** per PDF.
+- PDFs must contain selectable text. Scanned or image-only PDFs need OCR, which
+  is not supported.
+- PDF text is stored in `.nexusai/nexusai.sqlite3`; browser chat history is stored
+  in that browser's local storage (up to 25 recent chats).
+- Documents are scoped to a chat session. The initial prototype does not provide
+  user authentication or multi-user authorization.
+
+## Tests
+
+Run the full automated suite from the repository root:
 
 ```powershell
-Invoke-RestMethod -Uri http://127.0.0.1:8000/dictionary/resilient
+python -m pytest -q
 ```
 
-The response contains every matching sense up to `limit`, with definitions,
-available examples, synonyms, antonyms, and WordNet source attribution.
+The suite covers API/UI health, provider request formatting and cost estimates,
+dictionary behavior, document upload and retrieval, session isolation, and local
+PDF summary behavior. The current temporary validation results are recorded in
+[TEMP_VALIDATION_REPORT.md](TEMP_VALIDATION_REPORT.md).
 
-Example:
+## Project layout
 
-```powershell
-$body = @{ messages = @(@{ role = "user"; content = "Explain RAG simply." }); temperature = 0.2 } | ConvertTo-Json -Depth 5
-Invoke-RestMethod -Uri http://127.0.0.1:8000/chat -Method Post -ContentType application/json -Body $body
+```text
+backend/     FastAPI routes, local knowledge, SQLite storage, dictionary
+data/        Bundled Q&A sample and data/license information
+frontend/    Browser UI, styles, and NexusAI logo/favicon
+llm/         Provider adapters, request schemas, and service
+tests/       Pytest suite
 ```
 
-## Environment Variables
+## License and data
 
-See `.env.example`. Provider keys must remain in `.env` and must never be committed.
+The bundled Kaggle LLM Q&A dataset is distributed under CC0 1.0; source and
+attribution details are in [data/README.md](data/README.md). WordNet is separately
+licensed; see [data/WORDNET_LICENSE.txt](data/WORDNET_LICENSE.txt).
 
-## Knowledge Sources and PDF Limits
+## Security note
 
-The bundled LLM Q&A sample comes from [Kaggle's LLM_QA_Synthetic_Dataset](https://www.kaggle.com/datasets/pratikdavidson/llm-qa-synthetic-dataset), published under CC0 1.0; see [data/README.md](./data/README.md). Local matching returns source answers and does not fabricate a response when nothing matches.
-
-The offline dictionary uses Princeton WordNet 3.0. It returns exact lexical matches
-and preserves WordNet sense distinctions; it does not yet correct spelling or
-retrieve semantically similar words. Its complete license and source metadata are
-retained locally; see [data/README.md](./data/README.md).
-
-PDFs are text-extracted locally (maximum 10 MB and 50 pages). Scanned/image-only PDFs need OCR, which is not included. With OpenAI or Gemini selected, relevant PDF excerpts are sent to that provider with the chat request. The Local knowledge option keeps retrieval on this machine and returns matching excerpts without generation.
-
-Chat history is stored in this browser's local storage (up to 25 recent conversations). PDF text is stored in the local `.nexusai` SQLite file. The app has no authentication; keep it bound to localhost and do not expose it publicly.
-
-## Known Limitations
-
-- Cost estimates use configurable public-plan assumptions and are not billing records.
-- Gemini streaming requires provider support and may need an API-enabled key.
-- No authorization or user isolation is implemented in the initial local prototype.
-
+This prototype has no authentication. Keep the server bound to localhost and do
+not expose it directly to the public internet.
