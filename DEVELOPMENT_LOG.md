@@ -36,3 +36,9 @@ choices include only providers with a configured API key. The key stays server-s
 in the ignored `.env` file and is not included in browser requests. The local OpenAI
 key was moved out of the tracked `.env.example` template.
 
+### Chat UI Polish
+
+Refined the chat workspace with a warm neutral palette, system-font UI typography,
+editorial serif welcome heading, and text-first assistant messages. No remote font
+service or additional frontend dependency is required.
+

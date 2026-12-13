@@ -7,7 +7,7 @@ RAG, persistent memory, tool execution, and bounded agent workflows.
 
 Phase 1 provides direct LLM integration with a provider interface, OpenAI and Gemini
 implementations, fallback and retry behavior, usage/cost metadata, streaming,
-structured JSON output, and FastAPI endpoints.
+structured JSON output, FastAPI endpoints, and a local browser chat workspace.
 
 ## Architecture Proposal
 

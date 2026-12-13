@@ -13,11 +13,6 @@ function addMessage(role, content, metadata = "") {
   const row = document.createElement("article");
   row.className = `message ${role}`;
 
-  const avatar = document.createElement("div");
-  avatar.className = "avatar";
-  avatar.textContent = role === "user" ? "Y" : "N";
-  avatar.setAttribute("aria-hidden", "true");
-
   const body = document.createElement("div");
   body.className = "message-body";
   const text = document.createElement("div");
@@ -32,7 +27,7 @@ function addMessage(role, content, metadata = "") {
     body.append(meta);
   }
 
-  row.append(avatar, body);
+  row.append(body);
   messagesElement.append(row);
   row.scrollIntoView({ behavior: "smooth", block: "nearest" });
   return row;
