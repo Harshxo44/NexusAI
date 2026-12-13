@@ -46,10 +46,10 @@ async function loadProviders() {
       option.selected = name === data.primary;
       providerSelect.append(option);
     }
-    statusText.textContent = "Local API connected";
+    statusText.textContent = "Online";
     statusDot.classList.add("online");
   } catch {
-    statusText.textContent = "Local API unavailable";
+    statusText.textContent = "Offline";
     statusDot.classList.add("offline");
   }
 }

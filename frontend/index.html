@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#faf9f6">
+    <meta name="theme-color" content="#080b18">
     <title>NexusAI — Workspace</title>
     <link rel="stylesheet" href="/static/styles.css">
   </head>
@@ -17,22 +17,22 @@
         <button class="new-chat" id="new-chat" type="button">
           <span aria-hidden="true">＋</span> New chat
         </button>
-        <div class="sidebar-label">WORKSPACE</div>
-        <div class="nav-item active"><span aria-hidden="true">◈</span> AI Chat</div>
+        <div class="sidebar-label">SPACE</div>
+        <div class="nav-item active"><span aria-hidden="true">✦</span> Chat</div>
         <div class="sidebar-note">
           <span class="status-dot"></span>
           <span id="connection-status">Connecting to local API…</span>
         </div>
-        <div class="sidebar-footer">Private by design<br><span>Your API key stays on this server.</span></div>
+        <div class="sidebar-footer">Your key stays local.</div>
       </aside>
 
       <main class="main">
         <header class="topbar">
           <div class="workspace-title">
-            <h1>New conversation</h1>
+            <h1>New chat</h1>
           </div>
           <label class="provider-control">
-            <span>Model provider</span>
+            <span>Model</span>
             <select id="provider-select" aria-label="Model provider">
               <option value="openai">OpenAI</option>
             </select>
@@ -41,14 +41,16 @@
 
         <section class="conversation" aria-label="Chat conversation">
           <div class="welcome" id="welcome">
-            <div class="welcome-orb" aria-hidden="true">✦</div>
-            <p class="eyebrow">A THOUGHTFUL PLACE TO START</p>
-            <h2>What would you like<br>to <span>work on?</span></h2>
-            <p class="welcome-copy">Bring a question, a rough idea, or something you’re figuring out.</p>
+            <div class="welcome-orb" aria-hidden="true">
+              <span class="orbit-center">✦</span>
+              <span class="orbit-satellite"></span>
+            </div>
+            <h2>What shall we<br><span>explore?</span></h2>
+            <p class="welcome-copy">Ask. Imagine. Discover.</p>
             <div class="suggestions">
-              <button type="button" class="suggestion">Explain an idea simply <span>↗</span></button>
-              <button type="button" class="suggestion">Help me plan a project <span>↗</span></button>
-              <button type="button" class="suggestion">Review some writing <span>↗</span></button>
+              <button type="button" class="suggestion">Explore an idea <span>↗</span></button>
+              <button type="button" class="suggestion">Make a plan <span>↗</span></button>
+              <button type="button" class="suggestion">Explain a concept <span>↗</span></button>
             </div>
           </div>
           <div class="messages" id="messages" aria-live="polite"></div>
@@ -64,7 +66,7 @@
               </button>
             </div>
           </form>
-          <p class="disclaimer">NexusAI can make mistakes. Check important information.</p>
+          <p class="disclaimer">AI can make mistakes.</p>
         </section>
       </main>
     </div>
