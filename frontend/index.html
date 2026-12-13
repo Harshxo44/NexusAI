@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#080b18">
     <title>NexusAI — Workspace</title>
-    <link rel="stylesheet" href="/static/styles.css">
+    <link rel="stylesheet" href="/static/styles.css?v=3">
   </head>
   <body>
     <div class="shell">
@@ -19,6 +19,8 @@
         </button>
         <div class="sidebar-label">SPACE</div>
         <div class="nav-item active"><span aria-hidden="true">✦</span> Chat</div>
+        <div class="sidebar-label recent-label">RECENT</div>
+        <div class="chat-history" id="chat-history" aria-label="Recent chats"></div>
         <div class="sidebar-note">
           <span class="status-dot"></span>
           <span id="connection-status">Connecting to local API…</span>
@@ -29,7 +31,7 @@
       <main class="main">
         <header class="topbar">
           <div class="workspace-title">
-            <h1>New chat</h1>
+            <h1 id="chat-title">New chat</h1>
           </div>
           <label class="provider-control">
             <span>Model</span>
@@ -48,9 +50,9 @@
             <h2>What shall we<br><span>explore?</span></h2>
             <p class="welcome-copy">Ask. Imagine. Discover.</p>
             <div class="suggestions">
-              <button type="button" class="suggestion">Explore an idea <span>↗</span></button>
-              <button type="button" class="suggestion">Make a plan <span>↗</span></button>
-              <button type="button" class="suggestion">Explain a concept <span>↗</span></button>
+              <button type="button" class="suggestion" data-prompt="Explain a new idea in simple terms.">Explore an idea <span>↗</span></button>
+              <button type="button" class="suggestion" data-prompt="Help me make a practical plan.">Make a plan <span>↗</span></button>
+              <button type="button" class="suggestion" data-prompt="What is a large language model?">Explain a concept <span>↗</span></button>
             </div>
           </div>
           <div class="messages" id="messages" aria-live="polite"></div>
@@ -58,10 +60,18 @@
         </section>
 
         <section class="composer-wrap" aria-label="Message composer">
+          <div class="document-list" id="document-list" aria-label="Attached PDFs" hidden></div>
+          <p class="upload-status" id="upload-status" aria-live="polite"></p>
           <form id="chat-form" class="composer">
             <textarea id="message-input" rows="1" placeholder="Message NexusAI…" aria-label="Your message" required></textarea>
             <div class="composer-bottom">
-              <span class="composer-hint">Enter to send · Shift + Enter for a new line</span>
+              <div class="composer-actions">
+                <button class="attach-button" id="attach-pdf" type="button" title="Attach a PDF">
+                  <span aria-hidden="true">＋</span> Add PDF
+                </button>
+                <input id="pdf-file" type="file" accept="application/pdf,.pdf" hidden>
+                <span class="composer-hint">PDF up to 10 MB · Shift + Enter for a new line</span>
+              </div>
               <button class="send-button" id="send-button" type="submit" aria-label="Send message">
                 <span>Send</span><span aria-hidden="true">↑</span>
               </button>
@@ -71,6 +81,6 @@
         </section>
       </main>
     </div>
-    <script src="/static/app.js" defer></script>
+    <script src="/static/app.js?v=3" defer></script>
   </body>
 </html>

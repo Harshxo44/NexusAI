@@ -1,0 +1,50 @@
+Question,Answer
+What is a Large Language Model?,"A Large Language Model (LLM) is an AI system trained on vast amounts of textual data to perform language-related tasks such as translation, summarization, and text generation."
+Who developed the GPT series of models?,The GPT series of models were developed by OpenAI.
+What does the transformer architecture enable in LLMs?,"Transformer architecture enables efficient processing of sequences with self-attention mechanisms, allowing the model to capture contextual relationships in language."
+What is tokenization in NLP?,"Tokenization is the process of breaking down text into smaller units called tokens, which can be words, characters, or subwords."
+Define prompt engineering.,Prompt engineering is the practice of crafting input prompts in a way that guides a language model to produce desired outputs.
+What is zero-shot learning in LLMs?,Zero-shot learning is the ability of a model to perform a task without having seen any labeled examples for that task during training.
+Explain few-shot learning with LLMs.,Few-shot learning refers to the ability of a model to perform a task after being given only a few examples in the prompt.
+What is fine-tuning?,"Fine-tuning is the process of training a pre-trained model on a smaller, domain-specific dataset to improve its performance on specific tasks."
+What is transfer learning in LLMs?,Transfer learning in LLMs involves leveraging knowledge learned from one task and applying it to a different but related task.
+How does self-attention work in transformers?,"Self-attention allows each token in the input sequence to weigh and attend to every other token, capturing dependencies regardless of their distance."
+What is the role of positional encoding in transformers?,"Positional encoding provides information about the order of the sequence, which is essential since transformers lack inherent sequence awareness."
+What is the difference between GPT and BERT?,"GPT is a unidirectional model designed for generative tasks, while BERT is bidirectional and better suited for understanding and classification tasks."
+How are LLMs evaluated?,"LLMs are evaluated using metrics like perplexity, BLEU score, ROUGE score, and human evaluations depending on the task."
+What is text generation?,Text generation is the task of producing coherent and contextually relevant text based on a given prompt or input.
+Define perplexity in language models.,Perplexity measures how well a language model predicts a sample. Lower perplexity indicates better performance.
+What is a decoder-only transformer?,"A decoder-only transformer is an architecture where only the decoder part of the transformer is used, typically for generative tasks."
+What is an encoder-decoder transformer?,"An encoder-decoder transformer processes the input sequence using an encoder and generates the output sequence using a decoder, ideal for tasks like translation."
+What is reinforcement learning with human feedback (RLHF)?,"RLHF is a method where models are fine-tuned using feedback from human preferences, improving their alignment with human values."
+Name a multilingual LLM.,XLM-RoBERTa is a multilingual large language model that supports over 100 languages.
+What is model hallucination?,Model hallucination is when an LLM generates information that appears plausible but is actually false or misleading.
+Explain the concept of attention heads.,"Attention heads are individual components in a multi-head attention mechanism, allowing the model to attend to information from different representation subspaces."
+What is the significance of pretraining data?,Pretraining data provides the foundational linguistic and factual knowledge that enables LLMs to perform a wide range of tasks.
+What are embeddings in LLMs?,Embeddings are numerical representations of words or tokens that capture their semantic meaning.
+Why are LLMs compute-intensive?,LLMs require significant computational resources due to their large number of parameters and the size of training data.
+What is model compression?,Model compression refers to techniques used to reduce the size of LLMs while maintaining their performance.
+What are some risks of using LLMs?,"Risks include the generation of biased content, hallucination, misinformation, and misuse for harmful purposes."
+How can LLMs be used in education?,"LLMs can assist in tutoring, generating educational content, answering student questions, and providing personalized feedback."
+How do LLMs support software development?,"LLMs can generate code snippets, complete functions, detect bugs, and even write documentation."
+What is chain-of-thought prompting?,Chain-of-thought prompting is a technique where the model is guided to explain its reasoning step-by-step before providing an answer.
+What is an open-weight model?,"An open-weight model is one whose weights are publicly available, enabling community use, modification, and deployment."
+What is the difference between supervised and unsupervised learning?,"Supervised learning uses labeled data to train models, while unsupervised learning finds patterns in unlabeled data."
+Why is data quality important for LLM training?,"High-quality data improves the accuracy, coherence, and ethical behavior of the resulting language model."
+What is the role of temperature in text generation?,"Temperature controls randomness in generation. A higher temperature increases diversity, while a lower temperature makes output more deterministic."
+What is top-k sampling?,"Top-k sampling selects the next word from the top k most likely options, improving the diversity of generated text."
+What is top-p (nucleus) sampling?,"Top-p sampling considers the smallest set of words whose cumulative probability exceeds p, offering a balance between randomness and coherence."
+What are LLM agents?,"LLM agents are systems that use LLMs as reasoning engines to perform tasks like planning, decision-making, and interacting with tools or APIs."
+What is alignment in LLMs?,"Alignment is the process of ensuring that LLM outputs align with human values, ethics, and intentions."
+How can LLMs support healthcare?,"LLMs can assist healthcare professionals by summarizing clinical notes, drafting patient reports, and supporting medical question answering."
+What is context length?,Context length refers to the maximum number of tokens a model can consider at once when generating or analyzing text.
+Why are larger context windows useful?,Larger context windows enable models to understand and generate more coherent responses in long-form content or documents.
+What are synthetic datasets?,Synthetic datasets are artificially generated data used for training or evaluating models when real data is unavailable or sensitive.
+How do LLMs learn grammar?,LLMs learn grammar implicitly through exposure to massive amounts of correctly written text during pretraining.
+What is data leakage in training?,"Data leakage occurs when test data unintentionally ends up in the training set, leading to overestimation of model performance."
+What is a knowledge cutoff?,"A knowledge cutoff is the date after which an LLM no longer has information, as it hasn't been trained on data beyond that point."
+How are embeddings used in search?,Embeddings allow for semantic search by comparing vector representations of queries and documents.
+What is in-context learning?,"In-context learning is the ability of LLMs to learn a task by being shown examples within the same prompt, without changing model weights."
+Can LLMs understand images?,"Some multimodal LLMs are designed to process and understand images alongside text, enabling tasks like image captioning or visual question answering."
+What is the role of batch size in training?,"Batch size determines how many samples are processed together during training, affecting convergence and memory usage."
+Why are LLMs pre-trained on the internet?,"The internet provides vast, diverse, and freely accessible text, making it a valuable resource for training generalized language models."
