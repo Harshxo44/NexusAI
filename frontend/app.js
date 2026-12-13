@@ -2,6 +2,8 @@ const form = document.querySelector("#chat-form");
 const input = document.querySelector("#message-input");
 const sendButton = document.querySelector("#send-button");
 const messagesElement = document.querySelector("#messages");
+const conversationElement = document.querySelector("#conversation");
+const scrollLatestButton = document.querySelector("#scroll-latest");
 const welcome = document.querySelector("#welcome");
 const providerSelect = document.querySelector("#provider-select");
 const statusText = document.querySelector("#connection-status");
@@ -9,12 +11,29 @@ const statusDot = document.querySelector(".status-dot");
 
 const conversation = [];
 
+function scrollToLatest() {
+  conversationElement.scrollTo({ top: conversationElement.scrollHeight, behavior: "smooth" });
+}
+
+conversationElement.addEventListener("scroll", () => {
+  const remaining = conversationElement.scrollHeight - conversationElement.scrollTop - conversationElement.clientHeight;
+  scrollLatestButton.hidden = remaining < 80;
+});
+
+scrollLatestButton.addEventListener("click", scrollToLatest);
+
 function addMessage(role, content, metadata = "") {
   const row = document.createElement("article");
   row.className = `message ${role}`;
 
   const body = document.createElement("div");
   body.className = "message-body";
+  if (role === "assistant") {
+    const label = document.createElement("div");
+    label.className = "message-label";
+    label.textContent = "NexusAI";
+    body.append(label);
+  }
   const text = document.createElement("div");
   text.className = "message-text";
   text.textContent = content;
@@ -29,7 +48,7 @@ function addMessage(role, content, metadata = "") {
 
   row.append(body);
   messagesElement.append(row);
-  row.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  scrollToLatest();
   return row;
 }
 
@@ -95,9 +114,14 @@ form.addEventListener("submit", async (event) => {
     meta.className = "message-meta";
     meta.textContent = metadata;
     pending.querySelector(".message-body").append(meta);
+    scrollToLatest();
   } catch (error) {
     pending.querySelector(".message-text").classList.remove("typing");
-    pending.querySelector(".message-text").textContent = `Could not get a response: ${error.message}`;
+    pending.classList.add("is-error");
+    pending.querySelector(".message-text").textContent = /429|rate.?limit|quota|insufficient_quota/i.test(error.message)
+      ? "OpenAI is temporarily rate-limited or out of quota. Check your API usage and billing, then try again."
+      : "I couldn’t get a response just now. Check your connection and try again.";
+    scrollToLatest();
   } finally {
     sendButton.disabled = false;
     input.focus();
@@ -120,6 +144,8 @@ document.querySelector("#new-chat").addEventListener("click", () => {
   conversation.length = 0;
   messagesElement.replaceChildren();
   welcome.hidden = false;
+  conversationElement.scrollTop = 0;
+  scrollLatestButton.hidden = true;
   input.focus();
 });
 
