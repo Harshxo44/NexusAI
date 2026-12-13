@@ -1,7 +1,9 @@
 import json
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import StreamingResponse
+from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
 from backend.config import get_settings
@@ -13,6 +15,13 @@ settings = get_settings()
 llm = LLMService(settings)
 
 app = FastAPI(title=settings.app_name, version="0.1.0")
+frontend_path = Path(__file__).resolve().parent.parent / "frontend"
+app.mount("/static", StaticFiles(directory=frontend_path), name="static")
+
+
+@app.get("/", include_in_schema=False)
+async def home() -> FileResponse:
+    return FileResponse(frontend_path / "index.html")
 
 
 @app.get("/health")

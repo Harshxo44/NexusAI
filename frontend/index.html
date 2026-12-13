@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101116">
+    <title>NexusAI — Workspace</title>
+    <link rel="stylesheet" href="/static/styles.css">
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <a class="brand" href="/" aria-label="NexusAI home">
+          <span class="brand-mark">N</span>
+          <span>Nexus<span class="brand-light">AI</span></span>
+        </a>
+        <button class="new-chat" id="new-chat" type="button">
+          <span aria-hidden="true">＋</span> New chat
+        </button>
+        <div class="sidebar-label">WORKSPACE</div>
+        <div class="nav-item active"><span aria-hidden="true">◈</span> AI Chat</div>
+        <div class="sidebar-note">
+          <span class="status-dot"></span>
+          <span id="connection-status">Connecting to local API…</span>
+        </div>
+        <div class="sidebar-footer">Private by design<br><span>Your API key stays on this server.</span></div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div class="workspace-title">
+            <span class="eyebrow">PERSONAL AI WORKSPACE</span>
+            <h1>AI Chat</h1>
+          </div>
+          <label class="provider-control">
+            <span>Model provider</span>
+            <select id="provider-select" aria-label="Model provider">
+              <option value="openai">OpenAI</option>
+            </select>
+          </label>
+        </header>
+
+        <section class="conversation" aria-label="Chat conversation">
+          <div class="welcome" id="welcome">
+            <div class="welcome-orb" aria-hidden="true">✦</div>
+            <p class="eyebrow">YOUR THINKING PARTNER</p>
+            <h2>What can I help you<br><span>work through?</span></h2>
+            <p class="welcome-copy">Ask a question, explore an idea, or get help with a task.</p>
+            <div class="suggestions">
+              <button type="button" class="suggestion">Explain an idea simply <span>↗</span></button>
+              <button type="button" class="suggestion">Help me plan a project <span>↗</span></button>
+              <button type="button" class="suggestion">Review some writing <span>↗</span></button>
+            </div>
+          </div>
+          <div class="messages" id="messages" aria-live="polite"></div>
+        </section>
+
+        <section class="composer-wrap" aria-label="Message composer">
+          <form id="chat-form" class="composer">
+            <textarea id="message-input" rows="1" placeholder="Message NexusAI…" aria-label="Your message" required></textarea>
+            <div class="composer-bottom">
+              <span class="composer-hint">Enter to send · Shift + Enter for a new line</span>
+              <button class="send-button" id="send-button" type="submit" aria-label="Send message">
+                <span>Send</span><span aria-hidden="true">↑</span>
+              </button>
+            </div>
+          </form>
+          <p class="disclaimer">NexusAI can make mistakes. Check important information.</p>
+        </section>
+      </main>
+    </div>
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>

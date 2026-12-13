@@ -29,3 +29,10 @@ Python source compilation also passed for `backend`, `llm`, and `tests`.
 
 See README Phase 1 limitations.
 
+### Local Chat UI Follow-up
+
+Added a responsive browser chat interface backed by the local `/chat` API. Provider
+choices include only providers with a configured API key. The key stays server-side
+in the ignored `.env` file and is not included in browser requests. The local OpenAI
+key was moved out of the tracked `.env.example` template.
+

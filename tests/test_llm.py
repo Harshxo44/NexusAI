@@ -15,6 +15,20 @@ def test_health_endpoint():
     assert response.json()["status"] == "ok"
 
 
+def test_chat_ui_is_served():
+    client = TestClient(app)
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "NexusAI" in response.text
+
+
+def test_chat_ui_assets_are_served():
+    client = TestClient(app)
+    response = client.get("/static/app.js")
+    assert response.status_code == 200
+    assert "JSON.stringify" in response.text
+
+
 def test_openai_request_shape():
     provider = OpenAIProvider("test-key", "test-model", "https://example.com/v1", 30)
     request = ChatRequest(messages=[Message(role="user", content="Hello")], temperature=0.3)
@@ -41,3 +55,12 @@ def test_cost_estimation():
         total_tokens=1500,
     ))
     assert cost == 0.00045
+
+
+def test_only_configured_providers_are_available():
+    settings = Settings(
+        openai_api_key="configured-for-test",
+        gemini_api_key="",
+    )
+    service = LLMService(settings)
+    assert service.provider_names() == ["openai"]

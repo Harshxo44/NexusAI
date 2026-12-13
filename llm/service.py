@@ -25,7 +25,11 @@ class LLMService:
         }
 
     def provider_names(self) -> list[str]:
-        return list(self.providers)
+        return [
+            name
+            for name, provider in self.providers.items()
+            if bool(getattr(provider, "api_key", ""))
+        ]
 
     def estimate_cost(self, provider: str, usage: Usage) -> float:
         rates = {

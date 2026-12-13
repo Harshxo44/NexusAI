@@ -69,6 +69,8 @@ python -m uvicorn backend.main:app --reload
 ```
 
 Open `http://127.0.0.1:8000/docs`.
+The chat workspace is available at `http://127.0.0.1:8000/`. It calls the local API;
+provider credentials remain on the server in `.env` and are never sent to the browser.
 
 ## API
 
